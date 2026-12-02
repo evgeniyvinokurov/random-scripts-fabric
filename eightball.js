@@ -194,16 +194,16 @@ function createEightBall(saltsString = "", useEnd = false) {
 getbookwithsalt = function(salt = "") {
     let israndom = salt === "";
     let shelves = [
-        { name: "first", books: 6},
-        { name: "second", books: 7},
-        { name: "third", books: 4},
-        { name: "fourth", books: 4},
+        { name: "first", books: 10},
+        { name: "second", books: 8},
+        { name: "third", books: 8},
+        { name: "fourth", books: 5},
         { name: "fifth", books: 5},
-        { name: "sixth", books: 9},
-        { name: "seventh", books: 6},
-        { name: "eighth", books: 6},
-        { name: "ninth", books: 4},
-        { name: "tenth", books: 7}
+        { name: "sixth", books: 4},
+        { name: "seventh", books: 5},
+        { name: "eighth", books: 4},
+        { name: "ninth", books: 5},
+        { name: "tenth", books: 4}
     ];
 
     if (!israndom) {

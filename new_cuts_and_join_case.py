@@ -1,0 +1,130 @@
+from pathlib import Path
+import math
+import random
+import os
+import asyncio
+from lib.VideoCutsAndJoin import VideoCutsAndJoin
+
+from lib.eightball import EightBall
+
+from lib.randomio import RandomIO
+
+# get song by words
+# cut song on pieces
+# for one piece
+## get bytes and find piece of video
+# join all pieces together
+# make sound video
+
+from predefined_vars import video_folders_zhszh
+from predefined_vars import music_folders
+from predefined_vars import text_folders
+from predefined_vars import seconds
+
+
+folderOutput="./splits/videcutsandjoin/"
+dir_path = Path(folderOutput)
+dir_path.mkdir(parents=True, exist_ok=True)
+
+filesofvideos = []
+
+for folder in video_folders_zhszh:
+    filesofvideos.extend(RandomIO.files(folder, [".mp4", ".avi"]))
+
+
+filesofmusic = []
+
+for folder in music_folders:
+    filesofmusic.extend(RandomIO.files(folder, [".mp3", ".m4a"]))
+
+txtString = ""
+
+for folder in text_folders:
+    txtString += " " + RandomIO.getTextBytesFromTextDir(folder)
+
+e81 = EightBall(txtString)
+
+song_length = -1
+while song_length < 0:
+    song = e81.getOneByEightBall(filesofmusic)
+
+    duration = VideoCutsAndJoin.get_video_duration(song)
+    song_length = duration
+
+
+cuts = []
+
+while song_length > 0:
+    cut_time = e81.getOneByEightBall(seconds)
+    start = e81.randomFromRange(0, duration, "salted")
+    name = e81.randomFromRange(90000, 99999, "salted")
+    
+    cutpath = folderOutput + str(name) + ".mp3"
+    path = False
+    
+    VideoCutsAndJoin.cut_mp3(cut_time, start, song, cutpath)
+
+    p = Path(cutpath)
+    if p.is_file():
+        if (p.stat().st_size > 300):
+            cuts.append({"cutpath": cutpath, "cuttime": cut_time, "cutbegin": start})
+            song_length = song_length - cut_time
+        else:
+            os.remove(cutpath)
+
+
+print("___________________end of generation mp3 cuts_______________________")
+
+x = "n"
+while x != "y":
+    x = input()
+
+print(cuts)
+
+video_cuts = []
+vid_names = []
+for cut in cuts:
+    bytes = RandomIO.getBytesFromMp3(cut["cutpath"])
+    e82 = EightBall(bytes)
+    video = e82.getOneByEightBall(filesofvideos)
+
+    cut_time = e82.getOneByEightBall(seconds)
+    start = e82.randomFromRange(0, duration, "salted")
+    name = "test"
+
+    while (name not in vid_names):
+        name = e82.randomFromRange(90000, 99999, "salted")        
+        vid_names.append(name)
+        print(name)
+        print(vid_names)
+
+    cutpathvid = folderOutput + str(name) + ".mp4"
+    cutpathvidts = folderOutput + str(name) + ".ts"
+    VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
+
+print("------------------end of second cycle-------------------------")
+x = "n"
+while x != "y":
+    x = input()
+
+def makeTsFilesOneClip(fileOut):
+    filesoftsvideos = RandomIO.files(folderOutput, [".ts"])
+    vids = []
+
+    for vid in filesoftsvideos:
+        p = Path(vid)
+        if p.is_file() and p.stat().st_size > 300:
+            vids.append(vid)
+
+    VideoCutsAndJoin.concatenate_video_files(vids, fileOut)
+
+
+out = folderOutput + "final.mp4"
+fileOutWidthAudio = out + "a_final.mp4"
+print("EWFWEEFQRWWEREGRWHERHEHRTEHRTAT_____________________")
+makeTsFilesOneClip(out)
+
+print("EWFWEEFQRWWEREGRWHERHEHRTEHRTAT")
+
+VideoCutsAndJoin.append_audio_to_video(out, song, folderOutput, fileOutWidthAudio)
+

@@ -97,6 +97,13 @@ class RandomIO:
             string_bytes += " "+(" ".join(wrapped))
         
         return string_bytes
+    
+    @staticmethod
+    def getBytesFromMp3(filein):	
+        sums = RandomIO.getmd5(filein)
+        wrapped = wrap(sums, 5)	
+        string_bytes = " "+(" ".join(wrapped))        
+        return string_bytes
 
     @staticmethod		
     def music(musicfolder):

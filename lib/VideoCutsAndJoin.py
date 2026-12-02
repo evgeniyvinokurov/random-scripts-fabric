@@ -58,6 +58,59 @@ class VideoCutsAndJoin:
 		except subprocess.CalledProcessError as e:
 			print(f"Ошибка ffmpeg: Код возврата {e.returncode}")
 		except FileNotFoundError:
+			print("Ошибка: ffmpeg не установлен или не найден в PATH")@staticmethod
+
+	def make_ts_cuts_sync(file, start, end, fileOut, fileOutTs):
+		try:
+			# Создаем ОДИН входной поток
+			inp = ffmpeg.input(file)
+			
+			# Обрезаем видео
+			vid = inp.trim(start=start, end=end).setpts('PTS-STARTPTS')
+			
+			# Обрезаем аудио (берем поток из того же входа)
+			# Используем a:0 (первый аудиопоток), чтобы явно указать, что берем
+			audio = inp.audio.filter('atrim', start=start, end=end).filter('asetpts', 'PTS-STARTPTS')
+			
+			# Собираем выход. Убираем 'copy', указываем кодеки.
+			# libx264 - стандартный кодек для mp4, aac - для звука.
+			out = ffmpeg.output(
+				vid, 
+				audio, 
+				fileOut, 
+				vcodec='libx264', 
+				acodec='aac',
+				# Сбрасываем метаданные
+				map_metadata='-1', 
+				map_chapters='-1',
+				# Чтобы видео сразу проигрывалось в браузере
+				movflags='faststart' 
+			)
+			
+			out.run(quiet=True)
+
+		except ffmpeg.Error as e:
+			print(f"FFmpeg не смог обработать файл '{file}' (от {start} до {end})")
+			print(e.stderr.decode('utf-8', 'ignore'))
+			return False
+
+		command = [
+			"ffmpeg",
+			"-i", fileOut,
+			"-c", "copy",
+			"-bsf:v", "h264_mp4toannexb",
+			"-f", "mpegts",
+			fileOutTs
+		]
+
+		try:
+			# check=True заставит Python выбросить исключение CalledProcessError, 
+			# если ffmpeg завершится с ошибкой (ненулевой код возврата)
+			subprocess.run(command, check=True)
+			print("Конвертация успешно завершена")
+		except subprocess.CalledProcessError as e:
+			print(f"Ошибка ffmpeg: Код возврата {e.returncode}")
+		except FileNotFoundError:
 			print("Ошибка: ffmpeg не установлен или не найден в PATH")
 
 	@staticmethod
@@ -171,4 +224,11 @@ class VideoCutsAndJoin:
 		except Exception as e:
 			print(f"General ERROR: {str(e)}")
 
-
+	@staticmethod
+	def cut_mp3(seconds, begin, file, outfile):
+		# Вариант А: Отрезать 30 секунд, начиная с 15-й секунды
+		(
+			ffmpeg.input(file, ss=begin)
+			.output(outfile, t=seconds, c="copy")
+			.run(overwrite_output=True)
+		)
