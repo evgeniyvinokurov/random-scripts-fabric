@@ -16,6 +16,33 @@ class RandomIO:
                 return hashlib.md5(bytes).hexdigest()
         except: 
             pass
+    
+    @staticmethod
+    def get_custom_length_file_hash(filepath: str, hex_length: int = 1024) -> str:
+        """Вычисляет хэш файла заданной длины в шестнадцатеричных символах.
+
+        (1 байт = 2 hex-символа).
+        """
+        # Вычисляем нужное количество байт (с округлением вверх для нечетной длины)
+        byte_length = (hex_length + 1) // 2
+
+        with open(filepath, "rb") as f:
+            digest = hashlib.file_digest(f, "shake_256")
+
+        # Обрезаем до точного количества символов, если hex_length нечетное
+        return digest.hexdigest(byte_length)[:hex_length]
+    
+    @staticmethod
+    def get_file_hash(filepath, algorithm="sha512"):
+        # Можно выбрать 'sha256' (64 символа) или 'sha512' (128 символов)
+        hash_func = hashlib.new(algorithm)
+
+        with open(filepath, "rb") as f:
+            # Читаем файл кусками по 64 КБ
+            for chunk in iter(lambda: f.read(65536), b""):
+                hash_func.update(chunk)
+
+        return hash_func.hexdigest()
 
     @staticmethod
     def files(path, exts) :
@@ -100,7 +127,14 @@ class RandomIO:
     
     @staticmethod
     def getBytesFromMp3(filein):	
-        sums = RandomIO.getmd5(filein)
+        sums = RandomIO.get_file_hash(filein)
+        wrapped = wrap(sums, 5)	
+        string_bytes = " "+(" ".join(wrapped))        
+        return string_bytes
+    
+    @staticmethod
+    def getBytesFromMp3Large(filein):	
+        sums = RandomIO.get_custom_length_file_hash(filein, hex_length=20048)
         wrapped = wrap(sums, 5)	
         string_bytes = " "+(" ".join(wrapped))        
         return string_bytes

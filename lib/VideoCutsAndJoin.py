@@ -58,79 +58,46 @@ class VideoCutsAndJoin:
 		except subprocess.CalledProcessError as e:
 			print(f"Ошибка ffmpeg: Код возврата {e.returncode}")
 		except FileNotFoundError:
-			print("Ошибка: ffmpeg не установлен или не найден в PATH")@staticmethod
-
+			print("Ошибка: ffmpeg не установлен или не найден в PATH")
+	
+	@staticmethod
 	def make_ts_cuts_sync(file, start, end, fileOut, fileOutTs):
 		try:
-			# Создаем ОДИН входной поток
-			inp = ffmpeg.input(file)
-			
-			# Обрезаем видео
-			vid = inp.trim(start=start, end=end).setpts('PTS-STARTPTS')
+			# Создаем входной поток с защитой от битых кадров и быстрым поиском отрезка
+			inp = ffmpeg.input(file, ss=start, to=end, err_detect='ignore_err')
 
-			# Обрезаем аудио (берем поток из того же входа)
-			# Используем a:0 (первый аудиопоток), чтобы явно указать, что берем
-			audio = inp.audio.filter('atrim', start=start, end=end).filter('asetpts', 'PTS-STARTPTS')
-			
-			# Собираем выход. Убираем 'copy', указываем кодеки.
-			# libx264 - стандартный кодек для mp4, aac - для звука.
-			out = ffmpeg.output(
-				vid, 
-				audio, 
-				fileOut, 
-				vcodec='libx264', 
-				acodec='aac',
-				# Сбрасываем метаданные
-				map_metadata='-1', 
-				map_chapters='-1',
-				# Чтобы видео сразу проигрывалось в браузере
-				movflags='faststart' 
-			).overwrite_output().global_args(
-        		"-nostdin",  # Не ждать ввода с клавиатуры
-        		"-nostats",  # Отключить вывод прогресса (спасает от зависания буфера)
-        		"-v",
-        		"error",  # Писать в stderr только реальные ошибки
-        		"-xerror",  # Сразу падать с ошибкой при битых кадрах
-    		)
+			# Берем только видеопоток (аудио полностью игнорируется)
+			vid = inp.video
+
+			# Собираем выход сразу в формат mpegts
+			out = (
+				ffmpeg.output(
+					vid,
+					fileOutTs,  # Сразу путь к итоговому .ts файлу
+					vcodec='libx264',
+					format='mpegts',  # Аналог -f mpegts
+					map_metadata='-1',
+					map_chapters='-1',
+				)
+				.overwrite_output()
+				.global_args(
+					'-nostdin',
+					'-nostats',
+					'-v',
+					'error',
+					'-fflags',
+					'+discardcorrupt',
+				)
+			)
+
 			out.run(quiet=True)
 
 		except ffmpeg.Error as e:
 			print(f"FFmpeg не смог обработать файл '{file}' (от {start} до {end})")
 			print(e.stderr.decode('utf-8', 'ignore'))
-			return False		
-		except Exception as error:
-			print("error making cuts")
 			return False
-
-		command = [
-			'ffmpeg',
-			'-y',  # Принудительно перезаписывать fileOutTs без вопроса
-			'-nostdin',  # Не ждать ввода с клавиатуры
-			'-v',
-			'error',  # Выводить только ошибки (чтобы не забивать консоль)
-			'-i',
-			fileOut,
-			'-c',
-			'copy',
-			'-bsf:v',
-			'h264_mp4toannexb',
-			'-f',
-			'mpegts',
-			fileOutTs,
-		]
-
-		try:
-			# check=True заставит Python выбросить исключение CalledProcessError, 
-			# если ffmpeg завершится с ошибкой (ненулевой код возврата)
-			subprocess.run(command, check=True)
-			print("Конвертация успешно завершена")
-		except subprocess.CalledProcessError as e:
-			print(f"Ошибка ffmpeg: Код возврата {e.returncode}")
-			return False
-		except FileNotFoundError:
-			print("Ошибка: ffmpeg не установлен или не найден в PATH")
-			return False
-		except Exception as error:
+		except Exception as e:
+			print(f"Error during conversion of video segment from ts format:\n{e}")
 			return False
 
 

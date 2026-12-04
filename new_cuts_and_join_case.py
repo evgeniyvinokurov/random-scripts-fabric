@@ -23,7 +23,9 @@ from predefined_vars import text_folders
 from predefined_vars import seconds
 
 
+
 folderOutput="./splits/videcutsandjoin/"
+mode = "vert"
 
 files = glob.glob(folderOutput + '*')
 for f in files:
@@ -51,8 +53,14 @@ for folder in text_folders:
 e81 = EightBall(txtString)
 
 song_length = -1
-while song_length < 0:
-    song = e81.getOneByEightBall(filesofmusic)
+while song_length < 0:   
+    song = False
+    while True:    
+        print(song)
+        song = e81.getOneByEightBall(filesofmusic)
+        x = input()
+        if x == "y":
+            break
 
     duration = VideoCutsAndJoin.get_video_duration(song)
     song_length = duration
@@ -89,30 +97,35 @@ print(cuts)
 
 video_cuts = []
 vid_names = []
+
 for cut in cuts:
     try:
-        bytes = RandomIO.getBytesFromMp3(cut["cutpath"])
-        e82 = EightBall(bytes)
-        video = e82.getOneByEightBall(filesofvideos)
+        ok = False
+        video = "test"
+        bytes = RandomIO.getBytesFromMp3Large(cut["cutpath"])
+        e82 = EightBall(bytes + bytes + bytes)
 
-        cut_time = e82.getOneByEightBall(seconds)
-        start = e82.randomFromRange(0, duration, "salted")
-        name = "test"
-        res = True
+        while ((mode not in video) and (not ok)):            
+            video = e82.getOneByEightBall(filesofvideos)
+            print(video)
 
-        while res:
-            name = e82.randomFromRange(90000, 99999, "salted")        
-            vid_names.append(name)
-            res = name not in vid_names
-            print(name)
-            print(vid_names)
-            print(res)
+            cut_time = e82.getOneByEightBall(seconds)
+            start = e82.randomFromRange(0, duration, "salted")
+            name = "test"
+            
+            while True:                
+                name = str(e82.randomFromRange(90, 9999999, "salted"))                        
+                if (name not in vid_names):
+                    vid_names.append(name)
+                    break
+                else:
+                    name = name + "2"
+                    vid_names.append(name)
+                    break
 
-        cutpathvid = folderOutput + str(name) + ".mp4"
-        cutpathvidts = folderOutput + str(name) + ".ts"
-        returns = VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
-        if returns is False:
-            raise ValueError("Error")
+            cutpathvid = folderOutput + str(name) + ".mp4"
+            cutpathvidts = folderOutput + str(name) + ".ts"
+            ok = VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
     except Exception as err: 
         print("error of cut trying next")
 
