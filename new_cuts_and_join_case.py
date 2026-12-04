@@ -3,6 +3,7 @@ import math
 import random
 import os
 import asyncio
+import glob
 from lib.VideoCutsAndJoin import VideoCutsAndJoin
 
 from lib.eightball import EightBall
@@ -23,6 +24,11 @@ from predefined_vars import seconds
 
 
 folderOutput="./splits/videcutsandjoin/"
+
+files = glob.glob(folderOutput + '*')
+for f in files:
+    os.remove(f)
+
 dir_path = Path(folderOutput)
 dir_path.mkdir(parents=True, exist_ok=True)
 
@@ -73,7 +79,7 @@ while song_length > 0:
             os.remove(cutpath)
 
 
-print("___________________end of generation mp3 cuts_______________________")
+print("_______________end of generation mp3 cuts____________________")
 
 x = "n"
 while x != "y":
@@ -84,23 +90,31 @@ print(cuts)
 video_cuts = []
 vid_names = []
 for cut in cuts:
-    bytes = RandomIO.getBytesFromMp3(cut["cutpath"])
-    e82 = EightBall(bytes)
-    video = e82.getOneByEightBall(filesofvideos)
+    try:
+        bytes = RandomIO.getBytesFromMp3(cut["cutpath"])
+        e82 = EightBall(bytes)
+        video = e82.getOneByEightBall(filesofvideos)
 
-    cut_time = e82.getOneByEightBall(seconds)
-    start = e82.randomFromRange(0, duration, "salted")
-    name = "test"
+        cut_time = e82.getOneByEightBall(seconds)
+        start = e82.randomFromRange(0, duration, "salted")
+        name = "test"
+        res = True
 
-    while (name not in vid_names):
-        name = e82.randomFromRange(90000, 99999, "salted")        
-        vid_names.append(name)
-        print(name)
-        print(vid_names)
+        while res:
+            name = e82.randomFromRange(90000, 99999, "salted")        
+            vid_names.append(name)
+            res = name not in vid_names
+            print(name)
+            print(vid_names)
+            print(res)
 
-    cutpathvid = folderOutput + str(name) + ".mp4"
-    cutpathvidts = folderOutput + str(name) + ".ts"
-    VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
+        cutpathvid = folderOutput + str(name) + ".mp4"
+        cutpathvidts = folderOutput + str(name) + ".ts"
+        returns = VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
+        if returns is False:
+            raise ValueError("Error")
+    except Exception as err: 
+        print("error of cut trying next")
 
 print("------------------end of second cycle-------------------------")
 x = "n"
@@ -120,11 +134,15 @@ def makeTsFilesOneClip(fileOut):
 
 
 out = folderOutput + "final.mp4"
-fileOutWidthAudio = out + "a_final.mp4"
-print("EWFWEEFQRWWEREGRWHERHEHRTEHRTAT_____________________")
+
+name = e81.randomFromRange(0, 100000)
+
+
+fileOutWidthAudio = out + str(name) + "a_final.mp4"
+
+
 makeTsFilesOneClip(out)
 
-print("EWFWEEFQRWWEREGRWHERHEHRTEHRTAT")
 
 VideoCutsAndJoin.append_audio_to_video(out, song, folderOutput, fileOutWidthAudio)
 

@@ -67,7 +67,7 @@ class VideoCutsAndJoin:
 			
 			# Обрезаем видео
 			vid = inp.trim(start=start, end=end).setpts('PTS-STARTPTS')
-			
+
 			# Обрезаем аудио (берем поток из того же входа)
 			# Используем a:0 (первый аудиопоток), чтобы явно указать, что берем
 			audio = inp.audio.filter('atrim', start=start, end=end).filter('asetpts', 'PTS-STARTPTS')
@@ -85,22 +85,38 @@ class VideoCutsAndJoin:
 				map_chapters='-1',
 				# Чтобы видео сразу проигрывалось в браузере
 				movflags='faststart' 
-			)
-			
+			).overwrite_output().global_args(
+        		"-nostdin",  # Не ждать ввода с клавиатуры
+        		"-nostats",  # Отключить вывод прогресса (спасает от зависания буфера)
+        		"-v",
+        		"error",  # Писать в stderr только реальные ошибки
+        		"-xerror",  # Сразу падать с ошибкой при битых кадрах
+    		)
 			out.run(quiet=True)
 
 		except ffmpeg.Error as e:
 			print(f"FFmpeg не смог обработать файл '{file}' (от {start} до {end})")
 			print(e.stderr.decode('utf-8', 'ignore'))
+			return False		
+		except Exception as error:
+			print("error making cuts")
 			return False
 
 		command = [
-			"ffmpeg",
-			"-i", fileOut,
-			"-c", "copy",
-			"-bsf:v", "h264_mp4toannexb",
-			"-f", "mpegts",
-			fileOutTs
+			'ffmpeg',
+			'-y',  # Принудительно перезаписывать fileOutTs без вопроса
+			'-nostdin',  # Не ждать ввода с клавиатуры
+			'-v',
+			'error',  # Выводить только ошибки (чтобы не забивать консоль)
+			'-i',
+			fileOut,
+			'-c',
+			'copy',
+			'-bsf:v',
+			'h264_mp4toannexb',
+			'-f',
+			'mpegts',
+			fileOutTs,
 		]
 
 		try:
@@ -110,8 +126,13 @@ class VideoCutsAndJoin:
 			print("Конвертация успешно завершена")
 		except subprocess.CalledProcessError as e:
 			print(f"Ошибка ffmpeg: Код возврата {e.returncode}")
+			return False
 		except FileNotFoundError:
 			print("Ошибка: ffmpeg не установлен или не найден в PATH")
+			return False
+		except Exception as error:
+			return False
+
 
 	@staticmethod
 	def probe_file(fileIn): 
