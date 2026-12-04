@@ -56,8 +56,8 @@ song_length = -1
 while song_length < 0:   
     song = False
     while True:    
-        print(song)
         song = e81.getOneByEightBall(filesofmusic)
+        print(song)
         x = input()
         if x == "y":
             break
