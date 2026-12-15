@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<style>
+    .video-container-cuts, .video-container {        
+        max-width: 800px;
+    }
+
+    .video-item {
+        padding: 5px;
+        display: inline-block;
+    }
+</style>
+
+<h1>Video List</h1>
+
+<div class="video-container">
+    @foreach (var videoFile in ViewBag.files)
+    {
+        <div class="video-item">
+            <video controls width="120" height="140">
+                <source src="@videoFile.src" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    }
+</div>
+
+<h1>Video Cuts List</h1>
+
+<div class="video-container-cuts js-clips">
+    @foreach (var videoFile in ViewBag.cutsFiles)
+    {
+        <div class="video-item">
+            <video controls width="120" height="140" autoplay loop>
+                <source src="@videoFile.src" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    }
+</div>
+
+<h1>Video Finally</h1>
+
+<div class="video-container-finally">
+    @foreach (var videoFile in ViewBag.finallyFiles)
+    {
+        <div class="video-item">
+            <video controls width="120" height="140" autoplay loop>
+                <source src="@videoFile.src" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    }
+</div>
+
+<input type="button" class="make" value="make splits" />
+<input type="button" class="mix" value="mix" />
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div>

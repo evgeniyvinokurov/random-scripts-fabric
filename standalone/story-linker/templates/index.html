@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+      <title>Story linker</title>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  	
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link href="{{ url_for('static', path='/styles.css') }}" rel="stylesheet">
+      <script type="text/javascript" src="{{ url_for('static', path='/all.js') }}"></script>
+      
+</head>
+<body>
+<div class="site">		
+    <div class="site__header">
+        <h2 class="user" id="{{user['id']}}">
+            {{ user["name"]}}
+        </h2>
+    </div>
+    <div class="site__content">
+        <div id="feed">
+            <div class="brief"></div>
+            {% for i in prefeed %}            
+            <p id="{{ i.id }}">{{ i.text }}</p>
+            {% endfor %}
+        </div>
+        <div id="counted">
+        {% for i in precounted %}            
+        <p id="{{ i.id }}">{{ i['1st'] }}</p>
+        {% endfor %}
+        </div>
+    </div>		
+</div>	
+</body>
+</html>
+
