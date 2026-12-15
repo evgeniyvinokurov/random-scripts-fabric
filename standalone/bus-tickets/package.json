@@ -1,0 +1,22 @@
+{
+  "name": "tickets-for-bus-sample",
+  "version": "0.0.2",
+  "description": "markup",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "demo"
+  ],
+  "author": "Evgeniy Vinokurov",
+  "license": "ISC",
+  "dependencies": {
+    "gulp": "*",
+    "gulp-cli": "*",
+    "gulp-concat": "*",
+    "gulp-sass": "*",
+    "jquery": "*",
+    "sass": "*"
+  }
+}
