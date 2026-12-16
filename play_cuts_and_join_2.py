@@ -108,9 +108,11 @@ for cut in cuts:
         video = "test"
         bytes = RandomIO.getBytesFromMp3Large(cut["cutpath"])
         e8fromSongCut = EightBall2(bytes)
+        mode_ok = False
 
-        while ((mode not in video) and (not ok)):            
+        while ((not mode_ok) and (not ok)):            
             video = e8fromSongCut.get_one(filesofvideos)
+            isvertical = VideoCutsAndJoin.isVertical(video)
             print(video)
 
             cut_time = e8fromSongCut.get_one(seconds)
@@ -129,7 +131,13 @@ for cut in cuts:
 
             cutpathvid = folderOutput + str(name) + ".mp4"
             cutpathvidts = folderOutput + str(name) + ".ts"
-            ok = VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
+            mode_ok = (isvertical and (mode == "vert")) or ((not isvertical) and (mode=="hor"))
+
+            if mode_ok:
+                ok = VideoCutsAndJoin.make_ts_cuts_sync(video, start, start + cut_time, cutpathvid, cutpathvidts)
+            else:
+                ok = False
+            
     except Exception as err: 
         print("error of cut trying next")
 

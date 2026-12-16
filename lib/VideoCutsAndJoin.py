@@ -220,3 +220,17 @@ class VideoCutsAndJoin:
 			.output(outfile, t=seconds, c="copy")
 			.run(overwrite_output=True)
 		)
+
+	@staticmethod
+	def isVertical(video):
+		is_vertical = True
+
+		with VideoFileClip(video) as clip:
+			w, h = clip.size
+			# Если видео повернуто на 90 или 270 градусов, меняем ширину и высоту местами
+			if getattr(clip, "rotation", 0) in (90, 270):
+				w, h = h, w
+
+			is_vertical = h > w
+
+		return is_vertical
