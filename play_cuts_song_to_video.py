@@ -8,6 +8,8 @@ from lib.eightball2 import EightBall2
 
 from lib.randomio import RandomIO
 
+from lib.musicle import Musicle
+
 # get song by words
 # cut song on pieces
 # for one piece
@@ -60,10 +62,11 @@ song_length = -1
 while song_length <= 0:   
     song = False
     while True:    
-        song = e8.get_one(filesofmusic)
+        song = e8.get_one_free(filesofmusic)
+        good = Musicle.checkfile_nocopy(song)
         print(song)
         x = input()
-        if x == "y":
+        if x == "y" and good:
             break
 
     duration = VideoCutsAndJoin.get_video_duration(song)
@@ -73,9 +76,9 @@ while song_length <= 0:
 cuts = []
 
 while song_length > 0:
-    cut_time = e8.get_one(seconds)
-    start = e8.get_one_from_int_range(0, duration)
-    name = e8.get_one_from_int_range(90000, 99999)
+    cut_time = e8.get_one_free(seconds)
+    start = e8.get_one_from_int_range_free(0, duration)
+    name = e8.get_one_from_int_range_free(90000, 99999)
     
     cutpath = folderOutput + str(name) + ".mp3"
     path = False
@@ -106,21 +109,21 @@ for cut in cuts:
     try:
         ok = False
         video = "test"
+        mode_ok = False
         bytes = RandomIO.getBytesFromMp3Large(cut["cutpath"])
         e8fromSongCut = EightBall2(bytes)
-        mode_ok = False
 
-        while ((not mode_ok) and (not ok)):            
-            video = e8fromSongCut.get_one(filesofvideos)
+        while ((not mode_ok) and (not ok)):      
+            video = e8fromSongCut.get_one_free(filesofvideos)
             isvertical = VideoCutsAndJoin.isVertical(video)
             print(video)
 
-            cut_time = e8fromSongCut.get_one(seconds)
-            start = e8fromSongCut.get_one_from_int_range(0, duration)
+            cut_time = cut["cuttime"]
+            start = cut["cutbegin"]
             name = "test"
             
             while True:                
-                name = str(e8fromSongCut.get_one_from_int_range(90, 9999999))                        
+                name = str(e8fromSongCut.get_one_from_int_range_free(90, 9999999))                        
                 if (name not in vid_names):
                     vid_names.append(name)
                     break
@@ -160,7 +163,7 @@ def makeTsFilesOneClip(fileOut):
 
 out = folderOutput + "final.mp4"
 
-name = e8.get_one_from_int_range(0, 100000)
+name = e8.get_one_from_int_range_free(0, 100000)
 
 
 fileOutWidthAudio = out + str(name) + "a_final.mp4"
