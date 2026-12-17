@@ -106,21 +106,19 @@ for cut in cuts:
     try:
         ok = False
         video = "test"
-        bytes = RandomIO.getBytesFromMp3Large(cut["cutpath"])
-        e8fromSongCut = EightBall2(bytes)
         mode_ok = False
 
         while ((not mode_ok) and (not ok)):            
-            video = e8fromSongCut.get_one_free(filesofvideos)
+            video = e8.get_one_free(filesofvideos)
             isvertical = VideoCutsAndJoin.isVertical(video)
             print(video)
 
-            cut_time = e8fromSongCut.get_one_free(seconds)
-            start = e8fromSongCut.get_one_from_int_range_free(0, duration)
+            cut_time = e8.get_one_free(seconds)
+            start = e8.get_one_from_int_range_free(0, duration)
             name = "test"
             
             while True:                
-                name = str(e8fromSongCut.get_one_from_int_range_free(90, 9999999))                        
+                name = str(e8.get_one_from_int_range_free(90, 9999999))                        
                 if (name not in vid_names):
                     vid_names.append(name)
                     break
