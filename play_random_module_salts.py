@@ -39,7 +39,8 @@ filesofvideos = []
 for folder in video_folders_zhszh:
     filesofvideos.extend(RandomIO.files(folder, [".mp4", ".avi"]))
 
-
+print(filesofvideos)
+input("xx")
 filesofmusic = []
 
 for folder in music_folders:

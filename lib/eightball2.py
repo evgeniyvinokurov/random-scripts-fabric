@@ -56,6 +56,15 @@ class EightBall2:
 
         return self.rng.randint(min, max)
     
+    def get_one_free_no_salts(self, ar):
+        return random.choice(ar)
+    
+    def get_one_from_int_range_free_no_salts(self, min, max):
+        min = int(min)
+        max = int(max)
+
+        return random.randint(min, max)
+    
     def is_ok(self):
         ball_answer = self.rng.choice(self.answers)
         return self.rng.random() < ball_answer["val"]
