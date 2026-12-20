@@ -2,12 +2,14 @@ from pathlib import Path
 import random
 import os
 import glob
+
+from datetime import datetime
+
 from lib.VideoCutsAndJoin import VideoCutsAndJoin
 
 from lib.eightball2 import EightBall2
-
 from lib.randomio import RandomIO
-
+from lib.usefull import Usefull
 from lib.musicle import Musicle
 
 # get song by words
@@ -135,9 +137,10 @@ out = folderOutput + "final.mp4"
 name = e8.get_one_from_int_range_free_no_salts(0, 100000)
 
 
-fileOutWidthAudio = out + str(name) + "a_final.mp4"
-
-
+audiobasename = Usefull.remove_spaces(os.path.basename(song))
+fileOutWidthAudio = './splits/final_' + datetime.now().strftime("%d.%m.%Y_%H:%M:%S") + audiobasename + '.mp4'
+                
+    
 makeTsFilesOneClip(out)
 
 
