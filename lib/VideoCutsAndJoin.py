@@ -4,6 +4,9 @@ import subprocess
 import os
 from moviepy import VideoFileClip
 
+import json
+import subprocess
+
 class VideoCutsAndJoin:
 
 	@staticmethod
@@ -234,3 +237,42 @@ class VideoCutsAndJoin:
 			is_vertical = h > w
 
 		return is_vertical
+
+	
+	@staticmethod
+	def is_vertical_video(file_path: str) -> bool:
+		cmd = [
+			"ffprobe",
+			"-v", "error",
+			"-print_format", "json",
+			"-show_streams",
+			"-select_streams", "v:0",
+			file_path
+		]
+		
+		result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+		data = json.loads(result.stdout)
+		
+		if not data.get("streams"):
+			raise ValueError("Видеопоток не найден")
+			
+		stream = data["streams"][0]
+		width = int(stream["width"])
+		height = int(stream["height"])
+		rotation = 0
+
+		# 1. Проверяем современный формат (Display Matrix в side_data_list)
+		for side_data in stream.get("side_data_list", []):
+			if "rotation" in side_data:
+				rotation = int(side_data["rotation"])
+				break
+
+		# 2. Если там нет, проверяем устаревший тег rotate
+		if rotation == 0 and "tags" in stream and "rotate" in stream["tags"]:
+			rotation = int(stream["tags"]["rotate"])
+
+		# Если видео повернуто на 90 или 270 градусов (или -90 / -270), меняем стороны местами
+		if abs(rotation) in (90, 270):
+			width, height = height, width
+
+		return height > width

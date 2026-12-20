@@ -25,7 +25,7 @@ from predefined_vars import seconds
 
 
 folderOutput="./splits/videcutsandjoin/"
-mode = "vert"
+mode = "hor"
 
 files = glob.glob(folderOutput + '*')
 for f in files:
@@ -44,12 +44,8 @@ filesofmusic = []
 for folder in music_folders:
     filesofmusic.extend(RandomIO.files(folder, [".mp3", ".m4a"]))
 
-txtString = ""
 
-for folder in text_folders:
-    txtString += " " + RandomIO.getTextBytesFromTextDir(folder)
-
-e8 = EightBall2(txtString)
+e8 = EightBall2("")
 
 
 song_length = -1
@@ -86,7 +82,8 @@ while song_length > 0:
 
         while ((not mode_ok) and (not ok)):      
             video = e8.get_one_free_no_salts(filesofvideos)
-            isvertical = VideoCutsAndJoin.isVertical(video)
+            print(video)
+            isvertical = VideoCutsAndJoin.is_vertical_video(video)
             print(video)
 
             cut_time = e8.get_one_free_no_salts(seconds)

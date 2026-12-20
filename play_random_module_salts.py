@@ -39,8 +39,6 @@ filesofvideos = []
 for folder in video_folders_zhszh:
     filesofvideos.extend(RandomIO.files(folder, [".mp4", ".avi"]))
 
-print(filesofvideos)
-input("xx")
 filesofmusic = []
 
 for folder in music_folders:
@@ -90,7 +88,8 @@ while song_length > 0:
 
         while ((not mode_ok) and (not ok)):      
             video = e8.get_one_free(filesofvideos)
-            isvertical = VideoCutsAndJoin.isVertical(video)
+            isvertical = VideoCutsAndJoin.is_vertical_video(video)
+
             print(video)
 
             cut_time = e8.get_one_free(seconds)
