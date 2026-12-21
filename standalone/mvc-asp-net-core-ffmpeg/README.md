@@ -1,1 +1,0 @@
-# sample using c# and dot net ffmpeg lib
